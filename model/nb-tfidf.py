@@ -1,19 +1,3 @@
-"""
-MODEL: Naive Bayes + TF-IDF
-
-Multinomial Naive Bayes: lựa chọn phù hợp cho đặc trưng TF-IDF (số thực
-không âm), coi TF-IDF như "số đếm có trọng số".
-
-    P(spam | câu) ∝ P(spam) · Π_t P(t | spam)^tfidf(t)
-
-  P(t | spam) = (tổng tfidf(t) trong câu spam + alpha) / (tổng tfidf spam + alpha·|V|)
-  alpha = hệ số làm trơn Laplace: tránh xác suất 0 khi gặp từ chưa thấy trong lớp.
-
-Siêu tham số dò: alpha.
-
-Chạy (đứng trong thư mục BTL1, sau khi đã chạy preprocess.py và tfidf.py):
-    python 3_model/nb-tfidf.py
-"""
 from sklearn.naive_bayes import MultinomialNB
 
 from evaluate import run_experiment

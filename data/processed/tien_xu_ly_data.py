@@ -43,6 +43,13 @@ def chuan_hoa_van_ban(text):
     return " ".join(text.split())
 
 
+def bo_dau_tieng_viet(text):
+    """Bỏ dấu bằng Unicode combining để tạo khóa so khớp trùng."""
+    text = unicodedata.normalize("NFD", str(text))
+    text = text.replace("đ", "d").replace("Đ", "D")
+    return "".join(ky_tu for ky_tu in text if unicodedata.combining(ky_tu) == 0)
+
+
 def thay_thong_tin(text):
     """Thay email, URL, số điện thoại, số và emoji bằng token chung."""
     # Xử lý email trước URL và số điện thoại trước số thường để tránh nhận nhầm.
@@ -71,7 +78,7 @@ def bo_dau_cau_va_sua_teencode(text):
         ket_qua.append(TEENCODE.get(tu, tu))
     text = " ".join(ket_qua)
 
-    # Nếu bình luận chỉ có dấu câu hoặc ký hiệu, giữ lại một token báo hiệu.
+    
     if text == "" and text_goc.strip() != "":
         text = "symboltoken"
     return text
@@ -89,8 +96,14 @@ def tach_tu(text):
 
 
 def loai_bo_dong_trung(df):
-    """Giữ lại dòng đầu tiên của mỗi cặp nội dung và nhãn trùng nhau."""
-    df = df.drop_duplicates(subset=["noi_dung", "label"], keep="first")
+    """Giữ lại dòng đầu tiên của câu trùng nhau, kể cả khi khác cách gõ dấu."""
+    df = df.copy()
+    df["noi_dung_khong_dau"] = df["noi_dung"].apply(bo_dau_tieng_viet)
+    df = df.drop_duplicates(
+        subset=["noi_dung_khong_dau", "label"],
+        keep="first",
+    )
+    df = df.drop(columns=["noi_dung_khong_dau"])
     print("Sau bỏ dòng trùng:", len(df), "dòng")
     return df.reset_index(drop=True)
 
